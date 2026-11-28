@@ -5,17 +5,13 @@ use axum::{
     Json, Router,
 };
 use sqlx::PgPool;
+use crate::errors::AppError;
 use super::{dto::StopDto, repository};
 
 async fn get_stops(
     State(pool): State<PgPool>,
-) -> Result<Json<Vec<StopDto>>, StatusCode> {
-    let stops = repository::find_all(&pool)
-        .await
-        .map_err(|error| {
-            eprintln!("Failed to load stops: {error}");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })?;
+) -> Result<Json<Vec<StopDto>>, AppError> {
+    let stops = repository::find_all(&pool).await?;
 
     let response = stops
         .into_iter()

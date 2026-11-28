@@ -1,6 +1,7 @@
 mod domains;
 mod config;
 mod infrastructure;
+mod errors;
 
 use axum::{Router, routing::get};
 use sqlx::{PgPool};
