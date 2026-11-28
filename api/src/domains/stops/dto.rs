@@ -1,5 +1,5 @@
-use serde::{Deserialize, Serialize};
 use crate::domains::stops::model::Stop;
+use serde::{Deserialize, Serialize};
 
 #[derive(Serialize)]
 pub struct StopDto {

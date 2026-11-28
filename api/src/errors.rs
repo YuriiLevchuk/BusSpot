@@ -1,12 +1,12 @@
 use axum::{
-    http::StatusCode,
-    response::{ Response, IntoResponse },
     Json,
+    http::StatusCode,
+    response::{IntoResponse, Response},
 };
 use serde::Serialize;
 
 #[derive(Serialize)]
-pub enum AppError{
+pub enum AppError {
     NotFound(String),
     BadRequest(String),
     Conflict(String),
@@ -23,20 +23,15 @@ struct ErrorResponse {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message) = match self {
-            Self::NotFound(message) =>
-                (StatusCode::NOT_FOUND, message),
+            Self::NotFound(message) => (StatusCode::NOT_FOUND, message),
 
-            Self::BadRequest(message) =>
-                (StatusCode::BAD_REQUEST, message),
+            Self::BadRequest(message) => (StatusCode::BAD_REQUEST, message),
 
-            Self::Conflict(message) =>
-                (StatusCode::CONFLICT, message),
+            Self::Conflict(message) => (StatusCode::CONFLICT, message),
 
-            Self::Unauthorized =>
-                (StatusCode::UNAUTHORIZED, "Unauthorized".into()),
+            Self::Unauthorized => (StatusCode::UNAUTHORIZED, "Unauthorized".into()),
 
-            Self::Forbidden =>
-                (StatusCode::FORBIDDEN, "Forbidden".into()),
+            Self::Forbidden => (StatusCode::FORBIDDEN, "Forbidden".into()),
 
             Self::DatabaseError(error) => {
                 eprintln!("Database error: {error}");
@@ -47,11 +42,10 @@ impl IntoResponse for AppError {
                 )
             }
 
-            Self::InternalError =>
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Internal server error".into(),
-                ),
+            Self::InternalError => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Internal server error".into(),
+            ),
         };
 
         (status, Json(ErrorResponse { message })).into_response()

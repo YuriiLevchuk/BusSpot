@@ -1,7 +1,6 @@
-pub mod model;
-pub mod dto;
-pub mod service;
-pub mod repository;
+mod dto;
+mod model;
+mod repository;
 mod routes;
 
 pub use routes::router;
