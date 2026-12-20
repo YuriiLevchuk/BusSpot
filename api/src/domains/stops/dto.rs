@@ -1,4 +1,4 @@
-use crate::domains::stops::model::Stop;
+use super::model::Stop;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize)]

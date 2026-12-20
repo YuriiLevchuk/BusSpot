@@ -1,5 +1,5 @@
 use super::model::Stop;
-use crate::domains::stops::dto::{CreateStopDto, UpdateStopDto};
+use super::dto::{CreateStopDto, UpdateStopDto};
 use sqlx::PgPool;
 
 pub async fn find_all(pool: &PgPool) -> Result<Vec<Stop>, sqlx::Error> {
