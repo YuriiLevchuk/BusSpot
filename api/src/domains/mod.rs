@@ -1,3 +1,3 @@
 mod shared;
 pub mod stops;
-mod users;
+pub mod users;

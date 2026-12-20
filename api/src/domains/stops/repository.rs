@@ -1,5 +1,5 @@
-use super::model::Stop;
 use super::dto::{CreateStopDto, UpdateStopDto};
+use super::model::Stop;
 use sqlx::PgPool;
 
 pub async fn find_all(pool: &PgPool) -> Result<Vec<Stop>, sqlx::Error> {

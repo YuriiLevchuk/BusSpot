@@ -21,6 +21,7 @@ async fn main() {
 
     let app = Router::<PgPool>::new()
         .nest("/api/stops", domains::stops::router())
+        .nest("/api/users", domains::users::router())
         .route("/health", get(|| async { "Healthy" }))
         .with_state(database_pool);
 

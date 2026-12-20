@@ -13,7 +13,6 @@ pub enum UserRole {
 pub struct User {
     pub id: i64,
     pub email: String,
-    pub password_hash: String,
     pub role: UserRole,
     pub created_at: DateTime<Utc>,
 }
