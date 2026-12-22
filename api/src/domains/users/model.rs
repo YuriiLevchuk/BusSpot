@@ -16,3 +16,10 @@ pub struct User {
     pub role: UserRole,
     pub created_at: DateTime<Utc>,
 }
+
+#[derive(sqlx::FromRow)]
+pub(crate) struct AuthenticationUser {
+    pub id: i64,
+    pub password_hash: String,
+    pub role: UserRole,
+}

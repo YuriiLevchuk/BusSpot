@@ -1,6 +1,6 @@
 use super::{
     dto::{CreateUserDto, UpdateUserDto},
-    model::User,
+    model::{AuthenticationUser, User},
 };
 use sqlx::PgPool;
 
@@ -15,6 +15,34 @@ pub async fn find_by_id(pool: &PgPool, id: i64) -> Result<Option<User>, sqlx::Er
         .bind(id)
         .fetch_optional(pool)
         .await
+}
+
+pub(crate) async fn find_authentication_user_by_email(
+    pool: &PgPool,
+    email: &str,
+) -> Result<Option<AuthenticationUser>, sqlx::Error> {
+    sqlx::query_as::<_, AuthenticationUser>(
+        "SELECT id, password_hash, role FROM users WHERE email = $1",
+    )
+    .bind(email)
+    .fetch_optional(pool)
+    .await
+}
+
+pub(crate) async fn create_registered_user(
+    pool: &PgPool,
+    email: &str,
+    password_hash: &str,
+) -> Result<User, sqlx::Error> {
+    sqlx::query_as::<_, User>(
+        "INSERT INTO users (email, password_hash, role)
+         VALUES ($1, $2, 'user')
+         RETURNING id, email, role, created_at",
+    )
+    .bind(email)
+    .bind(password_hash)
+    .fetch_one(pool)
+    .await
 }
 
 pub async fn create(

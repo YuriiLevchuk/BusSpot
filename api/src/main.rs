@@ -2,11 +2,12 @@ mod config;
 mod domains;
 mod errors;
 mod infrastructure;
+mod state;
 
 use crate::config::Config;
 use crate::infrastructure::database;
+use crate::state::AppState;
 use axum::{Router, routing::get};
-use sqlx::PgPool;
 
 #[tokio::main]
 async fn main() {
@@ -19,11 +20,16 @@ async fn main() {
         .await
         .expect("Failed to migrate");
 
-    let app = Router::<PgPool>::new()
+    let app = Router::<AppState>::new()
         .nest("/api/stops", domains::stops::router())
         .nest("/api/users", domains::users::router())
+        .nest("/api/auth", domains::auth::router())
         .route("/health", get(|| async { "Healthy" }))
-        .with_state(database_pool);
+        .with_state(AppState {
+            pool: database_pool,
+            jwt_secret: config.jwt_secret,
+            jwt_expiration_seconds: config.jwt_expiration_seconds,
+        });
 
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", config.port))
         .await

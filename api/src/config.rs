@@ -3,6 +3,8 @@ use std::env;
 pub struct Config {
     pub database_url: String,
     pub port: u16,
+    pub jwt_secret: String,
+    pub jwt_expiration_seconds: i64,
 }
 
 impl Config {
@@ -16,6 +18,11 @@ impl Config {
                 .unwrap_or_else(|_| "3000".to_string())
                 .parse()
                 .expect("PORT must be a valid port number"),
+            jwt_secret: env::var("JWT_SECRET").expect("JWT_SECRET must be set"),
+            jwt_expiration_seconds: env::var("JWT_EXPIRATION_SECONDS")
+                .unwrap_or_else(|_| "3600".to_string())
+                .parse()
+                .expect("JWT_EXPIRATION_SECONDS must be a valid number"),
         }
     }
 }

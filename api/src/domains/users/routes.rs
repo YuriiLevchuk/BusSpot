@@ -1,9 +1,16 @@
 use super::{
     dto::{CreateUserDto, UpdateUserDto, UserDto},
+    model::UserRole,
     repository,
 };
-use crate::domains::shared::validation::{validate_email, validate_password};
-use crate::errors::AppError;
+use crate::{
+    domains::{
+        auth::AuthenticatedUser,
+        shared::validation::{validate_email, validate_password},
+    },
+    errors::AppError,
+    state::AppState,
+};
 use argon2::{
     Argon2, PasswordHasher,
     password_hash::{SaltString, rand_core::OsRng},
@@ -14,20 +21,25 @@ use axum::{
     http::StatusCode,
     routing::get,
 };
-use sqlx::PgPool;
 
-async fn get_users(State(pool): State<PgPool>) -> Result<Json<Vec<UserDto>>, AppError> {
-    let users = repository::find_all(&pool).await?;
+async fn get_users(
+    State(state): State<AppState>,
+    authenticated_user: AuthenticatedUser,
+) -> Result<Json<Vec<UserDto>>, AppError> {
+    require_admin(&authenticated_user)?;
+    let users = repository::find_all(&state.pool).await?;
     let response = users.into_iter().map(UserDto::from).collect();
 
     Ok(Json(response))
 }
 
 async fn get_user_by_id(
-    State(pool): State<PgPool>,
+    State(state): State<AppState>,
     Path(id): Path<i64>,
+    authenticated_user: AuthenticatedUser,
 ) -> Result<Json<UserDto>, AppError> {
-    let user = repository::find_by_id(&pool, id)
+    require_admin(&authenticated_user)?;
+    let user = repository::find_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::NotFound(format!("User {id} not found")))?;
 
@@ -35,9 +47,11 @@ async fn get_user_by_id(
 }
 
 async fn create_user(
-    State(pool): State<PgPool>,
+    State(state): State<AppState>,
+    authenticated_user: AuthenticatedUser,
     Json(dto): Json<CreateUserDto>,
 ) -> Result<(StatusCode, Json<UserDto>), AppError> {
+    require_admin(&authenticated_user)?;
     validate_email(&dto.email)?;
     validate_password(&dto.password)?;
 
@@ -47,7 +61,7 @@ async fn create_user(
         .map_err(|_| AppError::InternalError)?
         .to_string();
 
-    let user = repository::create(&pool, dto, &password_hash)
+    let user = repository::create(&state.pool, dto, &password_hash)
         .await
         .map_err(map_database_error)?;
 
@@ -55,15 +69,17 @@ async fn create_user(
 }
 
 async fn edit_user(
-    State(pool): State<PgPool>,
+    State(state): State<AppState>,
     Path(id): Path<i64>,
+    authenticated_user: AuthenticatedUser,
     Json(dto): Json<UpdateUserDto>,
 ) -> Result<Json<UserDto>, AppError> {
+    require_admin(&authenticated_user)?;
     if let Some(email) = &dto.email {
         validate_email(email)?;
     }
 
-    let user = repository::update(&pool, id, &dto)
+    let user = repository::update(&state.pool, id, &dto)
         .await?
         .ok_or_else(|| AppError::NotFound(format!("User {id} not found")))?;
 
@@ -71,22 +87,32 @@ async fn edit_user(
 }
 
 async fn delete_user(
-    State(pool): State<PgPool>,
+    State(state): State<AppState>,
     Path(id): Path<i64>,
+    authenticated_user: AuthenticatedUser,
 ) -> Result<StatusCode, AppError> {
-    let deleted = repository::delete(&pool, id).await?;
+    require_admin(&authenticated_user)?;
+    let deleted = repository::delete(&state.pool, id).await?;
     if !deleted {
         return Err(AppError::NotFound(format!("User {id} not found")));
     }
     Ok(StatusCode::NO_CONTENT)
 }
-pub fn router() -> Router<PgPool> {
+pub fn router() -> Router<AppState> {
     Router::new()
         .route("/", get(get_users).post(create_user))
         .route(
             "/{id}",
             get(get_user_by_id).patch(edit_user).delete(delete_user),
         )
+}
+
+fn require_admin(user: &AuthenticatedUser) -> Result<(), AppError> {
+    if user.role != UserRole::Admin {
+        return Err(AppError::Forbidden);
+    }
+
+    Ok(())
 }
 
 fn map_database_error(error: sqlx::Error) -> AppError {
