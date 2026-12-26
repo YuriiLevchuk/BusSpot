@@ -23,6 +23,7 @@ async fn main() {
     let app = Router::<AppState>::new()
         .nest("/api/stops", domains::stops::router())
         .nest("/api/users", domains::users::router())
+        .nest("/api/vehicles", domains::vehicles::router())
         .nest("/api/auth", domains::auth::router())
         .route("/health", get(|| async { "Healthy" }))
         .with_state(AppState {
