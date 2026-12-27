@@ -5,7 +5,7 @@ use axum::{
 };
 use serde::Serialize;
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub enum AppError {
     NotFound(String),
     BadRequest(String),
@@ -14,8 +14,9 @@ pub enum AppError {
     Forbidden,
     DatabaseError(String),
     InternalError,
+    HttpClientError(String),
 }
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 struct ErrorResponse {
     message: String,
 }
@@ -46,6 +47,14 @@ impl IntoResponse for AppError {
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "Internal server error".into(),
             ),
+
+            Self::HttpClientError(error) => {
+                eprintln!("HTTP client error: {error}");
+                (
+                    StatusCode::BAD_GATEWAY,
+                    "External service request failed".into(),
+                )
+            }
         };
 
         (status, Json(ErrorResponse { message })).into_response()
@@ -55,5 +64,11 @@ impl IntoResponse for AppError {
 impl From<sqlx::Error> for AppError {
     fn from(error: sqlx::Error) -> Self {
         Self::DatabaseError(error.to_string())
+    }
+}
+
+impl From<reqwest::Error> for AppError {
+    fn from(error: reqwest::Error) -> Self {
+        Self::HttpClientError(error.to_string())
     }
 }
