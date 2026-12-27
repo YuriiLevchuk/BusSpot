@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type, Serialize, Deserialize)]
 #[sqlx(type_name = "vehicle_type", rename_all = "lowercase")]
+#[serde(rename_all = "lowercase")]
 pub enum VehicleType {
     Bus,
     Tram,

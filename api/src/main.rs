@@ -25,6 +25,7 @@ async fn main() {
         .nest("/api/users", domains::users::router())
         .nest("/api/vehicles", domains::vehicles::router())
         .nest("/api/auth", domains::auth::router())
+        .nest("/api/positions", domains::vehicles_monitoring::router())
         .route("/health", get(|| async { "Healthy" }))
         .with_state(AppState {
             pool: database_pool,

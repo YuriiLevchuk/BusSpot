@@ -1,6 +1,6 @@
-pub mod auth;
 mod shared;
-pub mod stops;
-pub mod users;
-pub mod vehicles;
-mod vehicles_monitoring;
+pub(crate) mod auth;
+pub(crate) mod stops;
+pub(crate) mod users;
+pub(crate) mod vehicles;
+pub(crate) mod vehicles_monitoring;

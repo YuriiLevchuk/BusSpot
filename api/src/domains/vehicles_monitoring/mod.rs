@@ -1,3 +1,6 @@
+mod dto;
 mod model;
-mod zbiorkom;
 mod routes;
+mod zbiorkom;
+
+pub(crate) use routes::router;
