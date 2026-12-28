@@ -1,5 +1,7 @@
+import MapView from "./components/MapView.tsx";
+
 const App = () => {
-  return <></>
+  return <MapView></MapView>
 }
 
 export default App
